@@ -1,7 +1,7 @@
 # Assignment 1 — MongoDB Basics & Data Preparation (`sood_books_db`)
 
 ## 1. Student & Course Details
-- **Student:** Ankur Sood (`[Enter Roll Number]`)
+- **Student:** Ankur Sood (`075008`)
 - **Program:** PGDM (Big Data Analytics), Batch 07, Section K — FORE School of Management, New Delhi
 - **Course:** Big Data Management & Analytics (BDMA)
 - **Component:** Assignment 1 — Individual (15 Marks)
@@ -33,6 +33,7 @@
 ```text
 assignment1/
 ├── README.md
+├── sood_books_data_dictionary.md
 ├── Documents/
 │   ├── SOOD_Books_Assignment1_Report.docx   # Full report: schema, dictionary, cleaning audit, code & screenshots
 │   └── ER diagram Sood_Books.pdf            # Standalone core Bookstore Order ER diagram
