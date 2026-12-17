@@ -1,0 +1,42 @@
+[
+  {
+    "$group": {
+      "_id": "$order_id",
+      "reviews_for_order": { "$sum": 1 },
+      "min_score": { "$min": "$review_score" },
+      "max_score": { "$max": "$review_score" }
+    }
+  },
+  {
+    "$group": {
+      "_id": null,
+      "unique_reviewed_orders": { "$sum": 1 },
+      "orders_with_multiple_reviews": {
+        "$sum": { "$cond": [{ "$gt": ["$reviews_for_order", 1] }, 1, 0] }
+      },
+      "invalid_scores_out_of_1_to_5": {
+        "$sum": {
+          "$cond": [
+            {
+              "$or": [
+                { "$lt": ["$min_score", 1] },
+                { "$gt": ["$max_score", 5] },
+                { "$eq": ["$min_score", null] }
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "unique_reviewed_orders": 1,
+      "orders_with_multiple_reviews": 1,
+      "invalid_scores_out_of_1_to_5": 1
+    }
+  }
+]

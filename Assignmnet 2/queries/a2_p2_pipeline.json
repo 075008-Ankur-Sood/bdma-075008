@@ -1,0 +1,134 @@
+[
+  { "$match": { "order_status": "delivered" } },
+  {
+    "$lookup": {
+      "from": "order_items",
+      "let": { "target_order": "$order_id" },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": { "$eq": ["$order_id", "$$target_order"] },
+            "price": { "$gt": 0 },
+            "freight_value": { "$gte": 0 }
+          }
+        },
+        {
+          "$group": {
+            "_id": null,
+            "line_items": { "$sum": 1 },
+            "merchandise_brl": { "$sum": "$price" },
+            "shipping_brl": { "$sum": "$freight_value" }
+          }
+        }
+      ],
+      "as": "basket_summary"
+    }
+  },
+  { "$unwind": { "path": "$basket_summary" } },
+  { "$match": { "basket_summary.merchandise_brl": { "$gt": 0 } } },
+  {
+    "$lookup": {
+      "from": "order_reviews",
+      "let": { "target_order": "$order_id" },
+      "pipeline": [
+        { "$match": { "$expr": { "$eq": ["$order_id", "$$target_order"] } } },
+        { "$group": { "_id": null, "mean_order_rating": { "$avg": "$review_score" } } }
+      ],
+      "as": "review_summary"
+    }
+  },
+  { "$unwind": { "path": "$review_summary", "preserveNullAndEmptyArrays": true } },
+  {
+    "$project": {
+      "_id": 0,
+      "line_items": "$basket_summary.line_items",
+      "merchandise_brl": "$basket_summary.merchandise_brl",
+      "shipping_brl": "$basket_summary.shipping_brl",
+      "shipping_per_item_brl": {
+        "$divide": ["$basket_summary.shipping_brl", "$basket_summary.line_items"]
+      },
+      "order_freight_ratio_pct": {
+        "$multiply": [
+          { "$divide": ["$basket_summary.shipping_brl", "$basket_summary.merchandise_brl"] },
+          100
+        ]
+      },
+      "order_rating": { "$ifNull": ["$review_summary.mean_order_rating", null] },
+      "basket_tier": {
+        "$switch": {
+          "branches": [
+            { "case": { "$eq": ["$basket_summary.line_items", 1] }, "then": "1_Single_item" },
+            { "case": { "$eq": ["$basket_summary.line_items", 2] }, "then": "2_Two_items" },
+            { "case": { "$eq": ["$basket_summary.line_items", 3] }, "then": "3_Three_items" }
+          ],
+          "default": "4_Four_plus_items"
+        }
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": "$basket_tier",
+      "delivered_orders": { "$sum": 1 },
+      "total_items_sold": { "$sum": "$line_items" },
+      "sum_merchandise_brl": { "$sum": "$merchandise_brl" },
+      "sum_shipping_brl": { "$sum": "$shipping_brl" },
+      "avg_merchandise_brl": { "$avg": "$merchandise_brl" },
+      "avg_shipping_brl": { "$avg": "$shipping_brl" },
+      "avg_shipping_per_item_brl": { "$avg": "$shipping_per_item_brl" },
+      "avg_order_freight_ratio_pct": { "$avg": "$order_freight_ratio_pct" },
+      "reviewed_orders": {
+        "$sum": { "$cond": [{ "$isNumber": "$order_rating" }, 1, 0] }
+      },
+      "avg_rating": { "$avg": "$order_rating" },
+      "low_rating_orders": {
+        "$sum": {
+          "$cond": [
+            {
+              "$and": [
+                { "$isNumber": "$order_rating" },
+                { "$lte": ["$order_rating", 1.5] }
+              ]
+            },
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "basket_tier": "$_id",
+      "delivered_orders": 1,
+      "reviewed_orders": 1,
+      "total_items_sold": 1,
+      "avg_merchandise_brl": { "$round": ["$avg_merchandise_brl", 2] },
+      "avg_shipping_brl": { "$round": ["$avg_shipping_brl", 2] },
+      "avg_shipping_per_item_brl": { "$round": ["$avg_shipping_per_item_brl", 2] },
+      "avg_order_freight_ratio_pct": { "$round": ["$avg_order_freight_ratio_pct", 2] },
+      "weighted_freight_ratio_pct": {
+        "$round": [
+          { "$multiply": [{ "$divide": ["$sum_shipping_brl", "$sum_merchandise_brl"] }, 100] },
+          2
+        ]
+      },
+      "avg_rating": { "$round": ["$avg_rating", 2] },
+      "severe_dissatisfaction_pct": {
+        "$cond": [
+          { "$gt": ["$reviewed_orders", 0] },
+          {
+            "$round": [
+              { "$multiply": [{ "$divide": ["$low_rating_orders", "$reviewed_orders"] }, 100] },
+              2
+            ]
+          },
+          0
+        ]
+      }
+    }
+  },
+  { "$sort": { "basket_tier": 1 } },
+  { "$out": "a2_basket_economics" }
+]

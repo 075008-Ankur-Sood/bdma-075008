@@ -1,0 +1,67 @@
+[
+  {
+    "$lookup": {
+      "from": "order_reviews",
+      "let": { "target_order": "$order_id" },
+      "pipeline": [
+        { "$match": { "$expr": { "$eq": ["$order_id", "$$target_order"] } } },
+        { "$group": { "_id": null, "mean_order_rating": { "$avg": "$review_score" } } }
+      ],
+      "as": "rev"
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "is_delivered": { "$eq": ["$order_status", "delivered"] },
+      "has_valid_dates": {
+        "$and": [
+          {
+            "$ne": [
+              { "$dateFromString": { "dateString": "$order_estimated_delivery_date", "onError": null, "onNull": null } },
+              null
+            ]
+          },
+          {
+            "$ne": [
+              { "$dateFromString": { "dateString": "$order_delivered_customer_date", "onError": null, "onNull": null } },
+              null
+            ]
+          }
+        ]
+      },
+      "has_valid_rating": {
+        "$and": [
+          { "$gt": [{ "$size": "$rev" }, 0] },
+          { "$ne": [{ "$arrayElemAt": ["$rev.mean_order_rating", 0] }, null] }
+        ]
+      }
+    }
+  },
+  {
+    "$group": {
+      "_id": null,
+      "total_orders": { "$sum": 1 },
+      "excluded_non_delivered": { "$sum": { "$cond": ["$is_delivered", 0, 1] } },
+      "excluded_delivered_missing_dates": {
+        "$sum": { "$cond": [{ "$and": ["$is_delivered", { "$not": ["$has_valid_dates"] }] }, 1, 0] }
+      },
+      "excluded_delivered_unreviewed": {
+        "$sum": { "$cond": [{ "$and": ["$is_delivered", "$has_valid_dates", { "$not": ["$has_valid_rating"] }] }, 1, 0] }
+      },
+      "included_in_a2_p1": {
+        "$sum": { "$cond": [{ "$and": ["$is_delivered", "$has_valid_dates", "$has_valid_rating"] }, 1, 0] }
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "total_orders": 1,
+      "excluded_non_delivered": 1,
+      "excluded_delivered_missing_dates": 1,
+      "excluded_delivered_unreviewed": 1,
+      "included_in_a2_p1": 1
+    }
+  }
+]

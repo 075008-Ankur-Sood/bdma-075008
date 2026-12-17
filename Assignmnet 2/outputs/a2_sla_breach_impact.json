@@ -1,0 +1,60 @@
+[{
+  "_id": {
+    "$oid": "6b23d1f990605e52eeb28f51"
+  },
+  "order_count": 81555,
+  "multi_review_orders": 453,
+  "sla_tier": "1_Early_5plus_days",
+  "mean_variance_days": -14.6,
+  "mean_rating": 4.31,
+  "severe_dissatisfaction_pct": 6.47,
+  "top_rating_pct": 63.02
+},
+{
+  "_id": {
+    "$oid": "6b23d1f990605e52eeb28f52"
+  },
+  "order_count": 7888,
+  "multi_review_orders": 44,
+  "sla_tier": "2_On_time_0_to_4d_early",
+  "mean_variance_days": -2.2,
+  "mean_rating": 4.12,
+  "severe_dissatisfaction_pct": 7.82,
+  "top_rating_pct": 54.53
+},
+{
+  "_id": {
+    "$oid": "6b23d1f990605e52eeb28f53"
+  },
+  "order_count": 1852,
+  "multi_review_orders": 4,
+  "sla_tier": "3_Late_1_to_3_days",
+  "mean_variance_days": 1.8,
+  "mean_rating": 3.29,
+  "severe_dissatisfaction_pct": 25.11,
+  "top_rating_pct": 33.15
+},
+{
+  "_id": {
+    "$oid": "6b23d1f990605e52eeb28f54"
+  },
+  "order_count": 1748,
+  "multi_review_orders": 8,
+  "sla_tier": "4_Late_4_to_7_days",
+  "mean_variance_days": 5.5,
+  "mean_rating": 2.11,
+  "severe_dissatisfaction_pct": 58.47,
+  "top_rating_pct": 14.07
+},
+{
+  "_id": {
+    "$oid": "6b23d1f990605e52eeb28f55"
+  },
+  "order_count": 2781,
+  "multi_review_orders": 16,
+  "sla_tier": "5_Severely_late_8plus_days",
+  "mean_variance_days": 19.4,
+  "mean_rating": 1.7,
+  "severe_dissatisfaction_pct": 69.76,
+  "top_rating_pct": 7.01
+}]
