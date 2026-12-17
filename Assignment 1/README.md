@@ -3,7 +3,7 @@
 ## 1. Student & Course Details
 - **Student:** Ankur Sood (`075008`)
 - **Program:** PGDM (Big Data Analytics), Batch 07, Section K — FORE School of Management, New Delhi
-- **Course:** Big Data Management & Analytics (BDMA)
+- **Course:** Big Data Analytics (BDA)
 - **Component:** Assignment 1 — Individual (15 Marks)
 - **Database:** `sood_books_db` (MongoDB Atlas, inspected and queried via MongoDB Compass GUI)
 - **Period Covered:** September–November 2026
