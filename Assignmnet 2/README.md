@@ -1,8 +1,8 @@
-# BDMA Individual Assignment 2 — Olist E-Commerce Fulfillment SLA & Basket Economics
+# Individual Assignment 2 — Olist E-Commerce Fulfillment SLA & Basket Economics
 
 **Student Name:** Ankur Sood  
 **Roll Number / GitHub:** `075008` (`075008-Ankur-Sood`)  
-**Course:** Big Data Management & Analytics (BDMA)  
+**Course:** Big Data Analytics (BDA)
 **Database:** `olist_ecommerce_db` (MongoDB Atlas, queried via MongoDB Compass)  
 **Individual Repository Path:** `bdma-075008/assignment2/` *(confirm exact repo name and roll format before LMS submission)*
 
