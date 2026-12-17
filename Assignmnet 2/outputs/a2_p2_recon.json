@@ -1,0 +1,62 @@
+[
+  {
+    "$lookup": {
+      "from": "order_items",
+      "let": { "target_order": "$order_id" },
+      "pipeline": [
+        {
+          "$match": {
+            "$expr": { "$eq": ["$order_id", "$$target_order"] },
+            "price": { "$gt": 0 },
+            "freight_value": { "$gte": 0 }
+          }
+        },
+        { "$group": { "_id": null, "line_items": { "$sum": 1 }, "merchandise_brl": { "$sum": "$price" } } }
+      ],
+      "as": "items"
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "is_delivered": { "$eq": ["$order_status", "delivered"] },
+      "has_valid_basket": {
+        "$and": [
+          { "$gt": [{ "$size": "$items" }, 0] },
+          { "$gt": [{ "$arrayElemAt": ["$items.merchandise_brl", 0] }, 0] }
+        ]
+      },
+      "basket_item_count": { "$ifNull": [{ "$arrayElemAt": ["$items.line_items", 0] }, 0] }
+    }
+  },
+  {
+    "$group": {
+      "_id": null,
+      "total_orders": { "$sum": 1 },
+      "excluded_non_delivered": { "$sum": { "$cond": ["$is_delivered", 0, 1] } },
+      "excluded_delivered_no_valid_items": {
+        "$sum": { "$cond": [{ "$and": ["$is_delivered", { "$not": ["$has_valid_basket"] }] }, 1, 0] }
+      },
+      "included_in_a2_p2": {
+        "$sum": { "$cond": [{ "$and": ["$is_delivered", "$has_valid_basket"] }, 1, 0] }
+      },
+      "included_item_rows_in_a2_p2": {
+        "$sum": { "$cond": [{ "$and": ["$is_delivered", "$has_valid_basket"] }, "$basket_item_count", 0] }
+      },
+      "excluded_non_delivered_item_rows": {
+        "$sum": { "$cond": ["$is_delivered", 0, "$basket_item_count"] }
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "total_orders": 1,
+      "excluded_non_delivered": 1,
+      "excluded_delivered_no_valid_items": 1,
+      "included_in_a2_p2": 1,
+      "included_item_rows_in_a2_p2": 1,
+      "excluded_non_delivered_item_rows": 1
+    }
+  }
+]

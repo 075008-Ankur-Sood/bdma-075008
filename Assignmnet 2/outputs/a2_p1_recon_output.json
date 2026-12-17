@@ -1,0 +1,7 @@
+{
+  "total_orders": 99441,
+  "excluded_non_delivered": 2963,
+  "excluded_delivered_missing_dates": 8,
+  "excluded_delivered_unreviewed": 646,
+  "included_in_a2_p1": 95824
+}
