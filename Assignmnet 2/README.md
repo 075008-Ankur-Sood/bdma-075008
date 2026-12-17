@@ -16,6 +16,7 @@ bdma-075008/
 └── assignment2/
     ├── README.md                     # Problem framing, DQ log, pipelines, results, limits & AI note
     ├── data/                         # Dataset source reference & import notes (no restricted data)
+    ├── BDMA_Assignment2_Report_Ankur_Sood.docx
     ├── queries/
     │   ├── dq_orders.json            # Data-quality check: uniqueness & date plausibility (orders)
     │   ├── dq_items.json             # Data-quality check: prices, freight & orphan refs (order_items)
